@@ -16,17 +16,16 @@ async function getCoachReply(text){
   const mealCount=["breakfast","lunch","snack","dinner"].filter(k=>track.meals[k]).length;
   const context={age:19,heightCm:175,weightKg:89,weeklyWorkouts:3,equipment:["dumbbell","resistance band"],sleep:"05:00–15:00",mealCount,water:track.water,workoutDone:track.workout};
   try{
-    const r = await fetch("https://fitcoach-ai-mmxy.onrender.com/api/coach", { 
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    message: text,
-    context,
-    history: chatHistory.slice(-12)
-  })
-});
+    const r = await fetch("/api/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, context, history: chatHistory.slice(-12) })
+    });
+    if(!r.ok) throw new Error("coach_unavailable");
+    const data = await r.json();
+    if(!data.reply) throw new Error("empty_reply");
+    document.getElementById("aiStatus").textContent="AI KOÇ";
+    return data.reply;
   }catch(e){}
   document.getElementById("aiStatus").textContent="DEMO KOÇ";
   const t=text.toLowerCase();
